@@ -1,32 +1,33 @@
 # Sequential Image Downloader
 
-Semplice applicazione desktop per Windows che scarica in ordine una serie di immagini a partire da un link iniziale e un link finale.
+A lightweight Windows desktop application that downloads a sequence of numbered images in order from a start URL and an end URL.
 
-## Funzionalità
-- **Riconoscimento automatico dell'intervallo**: incolla il link iniziale e quello finale (es. `.../img-0001.jpg` e `.../img-0150.jpg`) e il programma calcola automaticamente tutti i numeri intermedi mantenendo gli zeri iniziali.
-- **Cartella di output personalizzabile** con pulsante per aprirla direttamente.
-- **Log in tempo reale** con stato di ogni file (`OK`, `SKIP`, `404`, `ERR`) e salvataggio opzionale su file `.txt`.
-- **Opzioni utili**: ritardo configurabile tra un download e l'altro, salto dei file già esistenti, interruzione in qualsiasi momento.
-- **Night Mode / Light Mode** con salvataggio della preferenza.
+## Features
+- **Automatic range detection**: paste the start URL and end URL (e.g. `.../img-0001.jpg` and `.../img-0150.jpg`) and the app automatically computes all intermediate integer numbers while preserving leading zeros.
+- **Custom output folder** with a quick **Open folder** button.
+- **Real-time operation log** showing each file's status (`OK`, `SKIP`, `404`, `ERR`), with optional `.txt` log export.
+- **Download controls**: configurable request delay, skip existing files, and stop anytime.
+- **English / Italian UI**: defaults to English, with one-click switching (including the app title).
+- **Night Mode / Light Mode** with saved preferences.
 
-## Utilizzo (Windows)
-1. Scarica `ScaricatoreImmagini.exe` dalla sezione **Releases** del repository.
-2. Avvia l'eseguibile, incolla il **Link iniziale** e il **Link finale**, scegli la **Cartella di output** e clicca su **Avvia download**.
+## Usage (Windows)
+1. Download `SequentialImageDownloader.exe` from the **Releases** page.
+2. Launch the executable, paste the **Start URL** and **End URL**, choose the **Output folder**, and click **Start download**.
 
-## Esecuzione da sorgente
-Richiede Python 3.10+ (nessuna dipendenza esterna per l'esecuzione):
+## Running from Source
+Requires Python 3.10+ (no external runtime dependencies):
 
 ```bash
 python app.py
 ```
 
-### Test automatici
+### Automated Tests
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-### Compilazione eseguibile (.exe)
+### Build Windows Executable (.exe)
 ```bash
 pip install pyinstaller
-python -m PyInstaller --noconfirm --onefile --windowed --name ScaricatoreImmagini app.py
+python -m PyInstaller --noconfirm --onefile --windowed --name SequentialImageDownloader app.py
 ```

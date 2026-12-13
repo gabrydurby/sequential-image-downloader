@@ -48,6 +48,37 @@ def format_size(num_bytes: int) -> str:
     return f"{num_bytes / (1024 * 1024):.2f} MB"
 
 
+_DOWNLOADER_MESSAGES = {
+    "en": {
+        "already_exists": "already exists",
+        "html_response": "HTML response instead of an image",
+        "empty_response": "empty response from server",
+        "downloaded": "downloaded ({size})",
+        "not_found": "not found (HTTP 404)",
+        "incomplete_http": "incomplete HTTP response: {err}",
+        "network_error": "network error: {err}",
+        "io_error": "I/O error: {err}",
+        "unknown_error": "unknown error during download",
+    },
+    "it": {
+        "already_exists": "già presente",
+        "html_response": "risposta HTML invece di un'immagine",
+        "empty_response": "risposta vuota dal server",
+        "downloaded": "scaricata ({size})",
+        "not_found": "non trovata (HTTP 404)",
+        "incomplete_http": "risposta HTTP incompleta: {err}",
+        "network_error": "errore di rete: {err}",
+        "io_error": "errore I/O: {err}",
+        "unknown_error": "errore sconosciuto durante il download",
+    },
+}
+
+
+def _dmsg(lang: str, key: str, **kwargs: object) -> str:
+    table = _DOWNLOADER_MESSAGES.get(lang, _DOWNLOADER_MESSAGES["en"])
+    return table[key].format(**kwargs)
+
+
 def download_single_image(
     url: str,
     dest_path: Path,
@@ -55,6 +86,7 @@ def download_single_image(
     skip_existing: bool = True,
     timeout: float = 20.0,
     user_agent: str = DEFAULT_USER_AGENT,
+    lang: str = "en",
 ) -> DownloadResult:
     """Scarica una singola immagine scrivendo su file temporaneo prima di rinominare."""
     filename = dest_path.name
@@ -65,7 +97,7 @@ def download_single_image(
             filename=filename,
             url=url,
             size_bytes=dest_path.stat().st_size,
-            detail="già presente",
+            detail=_dmsg(lang, "already_exists"),
         )
 
     temp_path = dest_path.with_name(f".{filename}.part")
@@ -92,7 +124,7 @@ def download_single_image(
                         status="ERR",
                         filename=filename,
                         url=url,
-                        detail="risposta HTML invece di un'immagine",
+                        detail=_dmsg(lang, "html_response"),
                     )
 
                 data = response.read()
@@ -101,7 +133,7 @@ def download_single_image(
                         status="ERR",
                         filename=filename,
                         url=url,
-                        detail="risposta vuota dal server",
+                        detail=_dmsg(lang, "empty_response"),
                     )
                 temp_path.write_bytes(data)
                 temp_path.replace(dest_path)
@@ -110,7 +142,7 @@ def download_single_image(
                     filename=filename,
                     url=url,
                     size_bytes=len(data),
-                    detail=f"scaricata ({format_size(len(data))})",
+                    detail=_dmsg(lang, "downloaded", size=format_size(len(data))),
                 )
         except HTTPError as exc:
             try:
@@ -124,7 +156,7 @@ def download_single_image(
                     status="404",
                     filename=filename,
                     url=url,
-                    detail="non trovata (HTTP 404)",
+                    detail=_dmsg(lang, "not_found"),
                 )
             return DownloadResult(
                 status="ERR",
@@ -141,7 +173,7 @@ def download_single_image(
                 status="ERR",
                 filename=filename,
                 url=url,
-                detail=f"risposta HTTP incompleta: {exc}",
+                detail=_dmsg(lang, "incomplete_http", err=exc),
             )
         except URLError as exc:
             if temp_path.exists():
@@ -150,7 +182,7 @@ def download_single_image(
                 status="ERR",
                 filename=filename,
                 url=url,
-                detail=f"errore di rete: {exc.reason}",
+                detail=_dmsg(lang, "network_error", err=exc.reason),
             )
         except OSError as exc:
             if temp_path.exists():
@@ -159,14 +191,14 @@ def download_single_image(
                 status="ERR",
                 filename=filename,
                 url=url,
-                detail=f"errore I/O: {exc}",
+                detail=_dmsg(lang, "io_error", err=exc),
             )
 
     return DownloadResult(
         status="ERR",
         filename=filename,
         url=url,
-        detail="errore sconosciuto durante il download",
+        detail=_dmsg(lang, "unknown_error"),
     )
 
 
@@ -178,6 +210,7 @@ def run_download_batch(
     skip_existing: bool = True,
     stop_event: Optional[threading.Event] = None,
     on_result: Optional[Callable[[int, int, DownloadResult, DownloadStats], None]] = None,
+    lang: str = "en",
 ) -> tuple[DownloadStats, bool]:
     """Esegue il download ordinato di tutta la sequenza.
 
@@ -197,6 +230,7 @@ def run_download_batch(
             url,
             dest_path,
             skip_existing=skip_existing,
+            lang=lang,
         )
 
         if result.status == "OK":

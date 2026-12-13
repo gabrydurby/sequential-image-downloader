@@ -66,13 +66,38 @@ class UrlSequence:
             yield idx, number, self.format_url(number), self.filename_for(number)
 
 
-def _validate_http_url(url: str, label: str) -> None:
+_PARSER_MESSAGES = {
+    "en": {
+        "missing_urls": "Enter both the start URL and the end URL.",
+        "invalid_start": "The start URL is not a valid HTTP/HTTPS URL.",
+        "invalid_end": "The end URL is not a valid HTTP/HTTPS URL.",
+        "no_number": "No number found in the URL.",
+        "mismatch": "Both URLs must have the same structure and differ only by the integer number.",
+        "reversed": "The start number ({start}) cannot be greater than the end number ({end}).",
+    },
+    "it": {
+        "missing_urls": "Inserisci sia il link iniziale che il link finale.",
+        "invalid_start": "Il link iniziale non è un URL HTTP/HTTPS valido.",
+        "invalid_end": "Il link finale non è un URL HTTP/HTTPS valido.",
+        "no_number": "Nessun numero trovato nel link.",
+        "mismatch": "I due link devono avere la stessa struttura e differire solo per il numero intero.",
+        "reversed": "Il numero iniziale ({start}) non può essere maggiore di quello finale ({end}).",
+    },
+}
+
+
+def _msg(lang: str, key: str, **kwargs: object) -> str:
+    table = _PARSER_MESSAGES.get(lang, _PARSER_MESSAGES["en"])
+    return table[key].format(**kwargs)
+
+
+def _validate_http_url(url: str, label_key: str, lang: str) -> None:
     parsed = urlsplit(url)
     if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc:
-        raise ValueError(f"Il {label} non è un URL HTTP/HTTPS valido.")
+        raise ValueError(_msg(lang, label_key))
 
 
-def parse_url_range(start_url: str, end_url: str) -> UrlSequence:
+def parse_url_range(start_url: str, end_url: str, lang: str = "en") -> UrlSequence:
     """Analizza link iniziale e finale e individua l'intervallo numerico intero.
 
     Supporta zeri iniziali (es. 0001 -> 0150), cambi di cifra (es. 9 -> 15 o
@@ -82,15 +107,15 @@ def parse_url_range(start_url: str, end_url: str) -> UrlSequence:
     end = end_url.strip()
 
     if not start or not end:
-        raise ValueError("Inserisci sia il link iniziale che il link finale.")
+        raise ValueError(_msg(lang, "missing_urls"))
 
-    _validate_http_url(start, "link iniziale")
-    _validate_http_url(end, "link finale")
+    _validate_http_url(start, "invalid_start", lang)
+    _validate_http_url(end, "invalid_end", lang)
 
     if start == end:
         matches = list(re.finditer(r"\d+", start))
         if not matches:
-            raise ValueError("Nessun numero trovato nel link.")
+            raise ValueError(_msg(lang, "no_number"))
         last = matches[-1]
         num_str = last.group(0)
         num = int(num_str)
@@ -131,17 +156,13 @@ def parse_url_range(start_url: str, end_url: str) -> UrlSequence:
     end_mid = end[lcp : len(end) - lcs]
 
     if not start_mid or not end_mid or not start_mid.isdigit() or not end_mid.isdigit():
-        raise ValueError(
-            "I due link devono avere la stessa struttura e differire solo per il numero intero."
-        )
+        raise ValueError(_msg(lang, "mismatch"))
 
     start_num = int(start_mid)
     end_num = int(end_mid)
 
     if start_num > end_num:
-        raise ValueError(
-            f"Il numero iniziale ({start_num}) non può essere maggiore di quello finale ({end_num})."
-        )
+        raise ValueError(_msg(lang, "reversed", start=start_num, end=end_num))
 
     if len(start_mid) > 1 and start_mid.startswith("0"):
         width = len(start_mid)
