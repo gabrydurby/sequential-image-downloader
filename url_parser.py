@@ -83,6 +83,22 @@ _PARSER_MESSAGES = {
         "mismatch": "I due link devono avere la stessa struttura e differire solo per il numero intero.",
         "reversed": "Il numero iniziale ({start}) non può essere maggiore di quello finale ({end}).",
     },
+    "es": {
+        "missing_urls": "Introduce tanto el enlace inicial como el enlace final.",
+        "invalid_start": "El enlace inicial no es una URL HTTP/HTTPS válida.",
+        "invalid_end": "El enlace final no es una URL HTTP/HTTPS válida.",
+        "no_number": "No se encontró ningún número en el enlace.",
+        "mismatch": "Ambos enlaces deben tener la misma estructura y diferir solo en el número entero.",
+        "reversed": "El número inicial ({start}) no puede ser mayor que el número final ({end}).",
+    },
+    "fr": {
+        "missing_urls": "Saisissez l'URL de début et l'URL de fin.",
+        "invalid_start": "L'URL de début n'est pas une URL HTTP/HTTPS valide.",
+        "invalid_end": "L'URL de fin n'est pas une URL HTTP/HTTPS valide.",
+        "no_number": "Aucun numéro trouvé dans l'URL.",
+        "mismatch": "Les deux URL doivent avoir la même structure et ne différer que par le nombre entier.",
+        "reversed": "Le numéro de début ({start}) ne peut pas être supérieur au numéro de fin ({end}).",
+    },
 }
 
 

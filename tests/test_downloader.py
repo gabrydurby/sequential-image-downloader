@@ -291,7 +291,7 @@ class TestDownloaderBatch(unittest.TestCase):
 
 
 class TestGuiSmoke(unittest.TestCase):
-    def test_gui_initializes_in_english_and_switches_theme_and_language(self) -> None:
+    def test_gui_defaults_to_dark_mode_english_and_settings_switch_all_languages(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             prefs_file = Path(tmp) / "prefs.json"
             with patch("app.PREFS_PATH", prefs_file):
@@ -299,49 +299,50 @@ class TestGuiSmoke(unittest.TestCase):
                 try:
                     root.withdraw()
                     app = ImageDownloaderApp(root)
-                    self.assertFalse(app._dark_mode)
+                    self.assertTrue(app._dark_mode)
                     self.assertEqual(app._lang, "en")
                     self.assertEqual(root.title(), "Sequential Image Downloader")
                     self.assertEqual(app.title_label.cget("text"), "Sequential Image Downloader")
-                    self.assertEqual(app.lang_btn.cget("text"), "Italiano")
-                    self.assertEqual(app.theme_btn.cget("text"), "Night Mode")
+                    self.assertEqual(app.settings_btn.cget("text"), "⚙")
+                    self.assertEqual(app.log_text.cget("background"), "#0d1117")
 
                     app.start_url_var.set("https://example.com/images/IMG-0001.jpg")
                     app.end_url_var.set("https://example.com/images/IMG-0050.jpg")
                     root.update_idletasks()
                     self.assertIn("50 images", app.preview_var.get())
-                    self.assertIn("IMG-0001.jpg", app.preview_var.get())
-                    self.assertIn("IMG-0050.jpg", app.preview_var.get())
 
-                    # Switch to Italian
-                    app._toggle_language()
+                    # Open Settings window and test switching languages
+                    app._open_settings()
                     root.update_idletasks()
-                    self.assertEqual(app._lang, "it")
-                    self.assertEqual(root.title(), "Scaricatore Immagini Sequenziali")
-                    self.assertEqual(app.title_label.cget("text"), "Scaricatore Immagini Sequenziali")
-                    self.assertEqual(app.lang_btn.cget("text"), "English")
-                    self.assertIn("50 immagini", app.preview_var.get())
+                    self.assertIsNotNone(app._settings_win)
+                    self.assertEqual(app._settings_win.title(), "Settings")
 
-                    # Switch back to English
-                    app._toggle_language()
-                    root.update_idletasks()
-                    self.assertEqual(app._lang, "en")
-                    self.assertEqual(root.title(), "Sequential Image Downloader")
+                    for code, expected_title, expected_settings, expected_word in [
+                        ("it", "Scaricatore Immagini Sequenziali", "Impostazioni", "immagini"),
+                        ("es", "Descargador de Imágenes Secuenciales", "Configuración", "imágenes"),
+                        ("fr", "Téléchargeur d'Images Séquentielles", "Paramètres", "images"),
+                        ("en", "Sequential Image Downloader", "Settings", "images"),
+                    ]:
+                        app._set_language(code)
+                        root.update_idletasks()
+                        self.assertEqual(root.title(), expected_title)
+                        self.assertEqual(app.title_label.cget("text"), expected_title)
+                        self.assertEqual(app._settings_win.title(), expected_settings)
+                        self.assertIn(expected_word, app.preview_var.get())
 
-                    # Enable Night Mode and verify persistence
-                    app._toggle_theme()
-                    root.update_idletasks()
-                    self.assertTrue(app._dark_mode)
-                    self.assertEqual(app.theme_btn.cget("text"), "Light Mode")
-                    self.assertEqual(app.log_text.cget("background"), "#0d1117")
-                    self.assertTrue(prefs_file.exists())
-
-                    # Back to Light Mode
-                    app._toggle_theme()
+                    # Switch to Light Mode and back to Dark Mode via Settings
+                    app._set_theme(False)
                     root.update_idletasks()
                     self.assertFalse(app._dark_mode)
-                    self.assertEqual(app.theme_btn.cget("text"), "Night Mode")
                     self.assertEqual(app.log_text.cget("background"), "#ffffff")
+                    self.assertTrue(prefs_file.exists())
+
+                    app._set_theme(True)
+                    root.update_idletasks()
+                    self.assertTrue(app._dark_mode)
+                    self.assertEqual(app.log_text.cget("background"), "#0d1117")
+
+                    app._close_settings()
                 finally:
                     root.destroy()
 

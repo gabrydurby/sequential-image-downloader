@@ -15,12 +15,22 @@ from url_parser import UrlSequence, parse_url_range
 
 PREFS_PATH = Path.home() / ".sequential_image_downloader_prefs.json"
 
+LANGUAGE_OPTIONS: list[tuple[str, str]] = [
+    ("en", "English"),
+    ("it", "Italiano"),
+    ("es", "Español"),
+    ("fr", "Français"),
+]
+
 TRANSLATIONS: dict[str, dict[str, str]] = {
     "en": {
         "app_name": "Sequential Image Downloader",
-        "switch_lang_btn": "Italiano",
-        "night_mode_btn": "Night Mode",
-        "light_mode_btn": "Light Mode",
+        "settings_title": "Settings",
+        "settings_lang_label": "Language:",
+        "settings_theme_label": "Appearance:",
+        "theme_dark": "Dark Mode",
+        "theme_light": "Light Mode",
+        "settings_close": "Close",
         "start_url_label": "Start URL (primary):",
         "end_url_label": "End URL:",
         "preview_empty": "Paste the start URL and end URL to preview the sequence.",
@@ -61,9 +71,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     },
     "it": {
         "app_name": "Scaricatore Immagini Sequenziali",
-        "switch_lang_btn": "English",
-        "night_mode_btn": "Night Mode",
-        "light_mode_btn": "Light Mode",
+        "settings_title": "Impostazioni",
+        "settings_lang_label": "Lingua:",
+        "settings_theme_label": "Aspetto:",
+        "theme_dark": "Modalità scura (Dark Mode)",
+        "theme_light": "Modalità chiara (Light Mode)",
+        "settings_close": "Chiudi",
         "start_url_label": "Link iniziale (primario):",
         "end_url_label": "Link finale:",
         "preview_empty": "Incolla il link iniziale e quello finale per vedere l'anteprima della sequenza.",
@@ -101,6 +114,98 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "fatal_err": "Errore imprevisto: {err}",
         "close_title": "Download in corso",
         "close_msg": "Un download è attualmente in corso. Vuoi interromperlo e chiudere?",
+    },
+    "es": {
+        "app_name": "Descargador de Imágenes Secuenciales",
+        "settings_title": "Configuración",
+        "settings_lang_label": "Idioma:",
+        "settings_theme_label": "Apariencia:",
+        "theme_dark": "Modo oscuro (Dark Mode)",
+        "theme_light": "Modo claro (Light Mode)",
+        "settings_close": "Cerrar",
+        "start_url_label": "URL inicial (principal):",
+        "end_url_label": "URL final:",
+        "preview_empty": "Pega la URL inicial y la URL final para ver la vista previa de la secuencia.",
+        "preview_need_end": "Pega también la URL final para calcular la secuencia.",
+        "preview_need_start": "Pega también la URL inicial para calcular la secuencia.",
+        "preview_valid": "Secuencia válida: {count} imágenes ({first} → {last})",
+        "output_dir_label": "Carpeta de salida:",
+        "browse_btn": "Examinar...",
+        "browse_title": "Seleccionar carpeta de salida",
+        "open_dir_btn": "Abrir carpeta",
+        "dir_missing_title": "Carpeta no especificada",
+        "dir_missing_msg": "Introduce primero una carpeta de salida.",
+        "dir_not_found_title": "Carpeta no encontrada",
+        "dir_not_found_msg": "La carpeta de salida aún no existe (se creará al iniciar la descarga).",
+        "delay_label": "Retardo (ms):",
+        "skip_existing_chk": "Omitir archivos existentes",
+        "save_log_chk": "Guardar registro (.txt)",
+        "start_btn": "Iniciar descarga",
+        "stop_btn": "Detener",
+        "clear_btn": "Limpiar registro",
+        "stats_fmt": "Progreso: {idx}/{total}  |  Descargadas: {downloaded}  |  Omitidas: {skipped}  |  404: {not_found}  |  Errores: {errors}",
+        "log_frame": "Registro de operaciones",
+        "invalid_urls_title": "URL no válidas",
+        "large_batch_title": "Confirmar secuencia grande",
+        "large_batch_msg": "La secuencia contiene {count} imágenes. ¿Deseas continuar de todos modos?",
+        "missing_dir_title": "Falta carpeta",
+        "missing_dir_msg": "Selecciona una carpeta de salida.",
+        "log_start": "Iniciando descarga de {count} imágenes en '{out_dir}'...",
+        "log_stopping": "Deteniendo la descarga...",
+        "status_done": "¡Descarga completada!",
+        "status_stopped": "Descarga detenida por el usuario.",
+        "log_summary": "{status} Descargadas: {downloaded}, Omitidas: {skipped}, No encontradas (404): {not_found}, Errores: {errors}.",
+        "log_saved": "Registro guardado en: {filename}",
+        "log_save_err": "No se pudo guardar el archivo de registro: {err}",
+        "fatal_err": "Error inesperado: {err}",
+        "close_title": "Descarga en curso",
+        "close_msg": "Hay una descarga en curso. ¿Detenerla y cerrar?",
+    },
+    "fr": {
+        "app_name": "Téléchargeur d'Images Séquentielles",
+        "settings_title": "Paramètres",
+        "settings_lang_label": "Langue :",
+        "settings_theme_label": "Apparence :",
+        "theme_dark": "Mode sombre (Dark Mode)",
+        "theme_light": "Mode clair (Light Mode)",
+        "settings_close": "Fermer",
+        "start_url_label": "URL de début (principale) :",
+        "end_url_label": "URL de fin :",
+        "preview_empty": "Collez l'URL de début et l'URL de fin pour prévisualiser la séquence.",
+        "preview_need_end": "Collez également l'URL de fin pour calculer la séquence.",
+        "preview_need_start": "Collez également l'URL de début pour calculer la séquence.",
+        "preview_valid": "Séquence valide : {count} images ({first} → {last})",
+        "output_dir_label": "Dossier de sortie :",
+        "browse_btn": "Parcourir...",
+        "browse_title": "Sélectionner le dossier de sortie",
+        "open_dir_btn": "Ouvrir le dossier",
+        "dir_missing_title": "Dossier non spécifié",
+        "dir_missing_msg": "Indiquez d'abord un dossier de sortie.",
+        "dir_not_found_title": "Dossier introuvable",
+        "dir_not_found_msg": "Le dossier de sortie n'existe pas encore (il sera créé au lancement du téléchargement).",
+        "delay_label": "Délai (ms) :",
+        "skip_existing_chk": "Ignorer les fichiers existants",
+        "save_log_chk": "Enregistrer le journal (.txt)",
+        "start_btn": "Démarrer",
+        "stop_btn": "Arrêter",
+        "clear_btn": "Effacer le journal",
+        "stats_fmt": "Progression : {idx}/{total}  |  Téléchargées : {downloaded}  |  Ignorées : {skipped}  |  404 : {not_found}  |  Erreurs : {errors}",
+        "log_frame": "Journal des opérations",
+        "invalid_urls_title": "URL invalides",
+        "large_batch_title": "Confirmer la grande séquence",
+        "large_batch_msg": "La séquence contient {count} images. Voulez-vous continuer ?",
+        "missing_dir_title": "Dossier manquant",
+        "missing_dir_msg": "Sélectionnez un dossier de sortie.",
+        "log_start": "Démarrage du téléchargement de {count} images dans '{out_dir}'...",
+        "log_stopping": "Arrêt du téléchargement...",
+        "status_done": "Téléchargement terminé !",
+        "status_stopped": "Téléchargement arrêté par l'utilisateur.",
+        "log_summary": "{status} Téléchargées : {downloaded}, Ignorées : {skipped}, Introuvables (404) : {not_found}, Erreurs : {errors}.",
+        "log_saved": "Journal enregistré dans : {filename}",
+        "log_save_err": "Impossible d'enregistrer le fichier journal : {err}",
+        "fatal_err": "Erreur inattendue : {err}",
+        "close_title": "Téléchargement en cours",
+        "close_msg": "Un téléchargement est en cours. L'arrêter et fermer ?",
     },
 }
 
@@ -152,13 +257,13 @@ THEMES = {
 }
 
 
-def _set_windows_titlebar_dark(root: tk.Tk, dark: bool) -> None:
+def _set_windows_titlebar_dark(window: tk.Misc, dark: bool) -> None:
     """Enable or disable dark window titlebar on Windows 10/11."""
     try:
         import ctypes
 
-        root.update_idletasks()
-        hwnd = ctypes.windll.user32.GetParent(root.winfo_id()) or root.winfo_id()
+        window.update_idletasks()
+        hwnd = ctypes.windll.user32.GetParent(window.winfo_id()) or window.winfo_id()
         value = ctypes.c_int(1 if dark else 0)
         for attr in (20, 19):
             res = ctypes.windll.dwmapi.DwmSetWindowAttribute(
@@ -185,9 +290,19 @@ class ImageDownloaderApp:
         self._log_lines: list[str] = []
 
         prefs = self._load_prefs()
-        self._dark_mode = bool(prefs.get("dark_mode", False))
+        self._dark_mode = bool(prefs.get("dark_mode", True))
         lang = prefs.get("language", "en")
         self._lang = lang if lang in TRANSLATIONS else "en"
+
+        self._settings_win: Optional[tk.Toplevel] = None
+        self._settings_lang_label: Optional[ttk.Label] = None
+        self._settings_theme_label: Optional[ttk.Label] = None
+        self._settings_lang_combo: Optional[ttk.Combobox] = None
+        self._settings_dark_radio: Optional[ttk.Radiobutton] = None
+        self._settings_light_radio: Optional[ttk.Radiobutton] = None
+        self._settings_close_btn: Optional[ttk.Button] = None
+        self._settings_theme_var = tk.StringVar(value="dark" if self._dark_mode else "light")
+        self._settings_lang_var = tk.StringVar(value=self._lang_display_name(self._lang))
 
         self._last_idx = 0
         self._last_total = 0
@@ -215,6 +330,20 @@ class ImageDownloaderApp:
         text = TRANSLATIONS.get(self._lang, TRANSLATIONS["en"])[key]
         return text.format(**kwargs) if kwargs else text
 
+    @staticmethod
+    def _lang_display_name(code: str) -> str:
+        for lang_code, name in LANGUAGE_OPTIONS:
+            if lang_code == code:
+                return name
+        return "English"
+
+    @staticmethod
+    def _lang_code_from_display(display_name: str) -> str:
+        for lang_code, name in LANGUAGE_OPTIONS:
+            if name == display_name:
+                return lang_code
+        return "en"
+
     def _load_prefs(self) -> dict[str, object]:
         try:
             if PREFS_PATH.exists():
@@ -234,13 +363,17 @@ class ImageDownloaderApp:
         except Exception:
             pass
 
-    def _toggle_theme(self) -> None:
-        self._dark_mode = not self._dark_mode
+    def _set_theme(self, dark: bool) -> None:
+        self._dark_mode = dark
+        self._settings_theme_var.set("dark" if dark else "light")
         self._save_prefs()
         self._apply_theme()
 
-    def _toggle_language(self) -> None:
-        self._lang = "it" if self._lang == "en" else "en"
+    def _set_language(self, lang_code: str) -> None:
+        if lang_code not in TRANSLATIONS:
+            lang_code = "en"
+        self._lang = lang_code
+        self._settings_lang_var.set(self._lang_display_name(lang_code))
         self._save_prefs()
         self._apply_language()
 
@@ -255,7 +388,7 @@ class ImageDownloaderApp:
         main.columnconfigure(1, weight=1)
         main.rowconfigure(7, weight=1)
 
-        # Header with app title, language switcher, and Night Mode button
+        # Header with app title and top-right Settings icon button
         header = ttk.Frame(main)
         header.grid(row=0, column=0, columnspan=3, sticky=tk.EW, pady=(0, 10))
         header.columnconfigure(0, weight=1)
@@ -263,14 +396,10 @@ class ImageDownloaderApp:
         self.title_label = ttk.Label(header, font=("Segoe UI", 11, "bold"))
         self.title_label.grid(row=0, column=0, sticky=tk.W)
 
-        header_actions = ttk.Frame(header)
-        header_actions.grid(row=0, column=1, sticky=tk.E)
-
-        self.lang_btn = ttk.Button(header_actions, command=self._toggle_language)
-        self.lang_btn.pack(side=tk.LEFT, padx=(0, 6))
-
-        self.theme_btn = ttk.Button(header_actions, command=self._toggle_theme)
-        self.theme_btn.pack(side=tk.LEFT)
+        self.settings_btn = ttk.Button(
+            header, text="⚙", width=3, command=self._open_settings
+        )
+        self.settings_btn.grid(row=0, column=1, sticky=tk.E)
 
         # Start URL
         self.start_url_label = ttk.Label(main)
@@ -356,13 +485,107 @@ class ImageDownloaderApp:
         )
         self.log_text.grid(row=0, column=0, sticky=tk.NSEW)
 
+    def _open_settings(self) -> None:
+        if self._settings_win is not None and self._settings_win.winfo_exists():
+            self._settings_win.lift()
+            self._settings_win.focus_force()
+            return
+
+        win = tk.Toplevel(self.root)
+        win.resizable(False, False)
+        win.transient(self.root)
+        self._settings_win = win
+
+        frame = ttk.Frame(win, padding=16)
+        frame.pack(fill=tk.BOTH, expand=True)
+        frame.columnconfigure(1, weight=1)
+
+        self._settings_lang_label = ttk.Label(frame)
+        self._settings_lang_label.grid(row=0, column=0, sticky=tk.W, pady=(0, 12), padx=(0, 12))
+
+        self._settings_lang_var.set(self._lang_display_name(self._lang))
+        lang_values = [name for _, name in LANGUAGE_OPTIONS]
+        combo = ttk.Combobox(
+            frame,
+            textvariable=self._settings_lang_var,
+            values=lang_values,
+            state="disabled" if self._is_running else "readonly",
+            width=24,
+        )
+        combo.grid(row=0, column=1, sticky=tk.EW, pady=(0, 12))
+        combo.bind("<<ComboboxSelected>>", self._on_language_selected)
+        self._settings_lang_combo = combo
+
+        self._settings_theme_label = ttk.Label(frame)
+        self._settings_theme_label.grid(row=1, column=0, sticky=tk.NW, pady=(0, 12), padx=(0, 12))
+
+        theme_box = ttk.Frame(frame)
+        theme_box.grid(row=1, column=1, sticky=tk.W, pady=(0, 12))
+
+        self._settings_theme_var.set("dark" if self._dark_mode else "light")
+        self._settings_dark_radio = ttk.Radiobutton(
+            theme_box,
+            variable=self._settings_theme_var,
+            value="dark",
+            command=lambda: self._set_theme(True),
+        )
+        self._settings_dark_radio.pack(anchor=tk.W, pady=(0, 4))
+
+        self._settings_light_radio = ttk.Radiobutton(
+            theme_box,
+            variable=self._settings_theme_var,
+            value="light",
+            command=lambda: self._set_theme(False),
+        )
+        self._settings_light_radio.pack(anchor=tk.W)
+
+        self._settings_close_btn = ttk.Button(frame, command=self._close_settings)
+        self._settings_close_btn.grid(row=2, column=0, columnspan=2, sticky=tk.E, pady=(6, 0))
+
+        win.protocol("WM_DELETE_WINDOW", self._close_settings)
+        self._apply_settings_language()
+        self._apply_settings_theme()
+
+    def _close_settings(self) -> None:
+        if self._settings_win is not None and self._settings_win.winfo_exists():
+            self._settings_win.destroy()
+        self._settings_win = None
+        self._settings_lang_label = None
+        self._settings_theme_label = None
+        self._settings_lang_combo = None
+        self._settings_dark_radio = None
+        self._settings_light_radio = None
+        self._settings_close_btn = None
+
+    def _on_language_selected(self, _event: object = None) -> None:
+        code = self._lang_code_from_display(self._settings_lang_var.get())
+        self._set_language(code)
+
+    def _apply_settings_language(self) -> None:
+        if self._settings_win is None or not self._settings_win.winfo_exists():
+            return
+        self._settings_win.title(self._tr("settings_title"))
+        if self._settings_lang_label is not None:
+            self._settings_lang_label.configure(text=self._tr("settings_lang_label"))
+        if self._settings_theme_label is not None:
+            self._settings_theme_label.configure(text=self._tr("settings_theme_label"))
+        if self._settings_dark_radio is not None:
+            self._settings_dark_radio.configure(text=self._tr("theme_dark"))
+        if self._settings_light_radio is not None:
+            self._settings_light_radio.configure(text=self._tr("theme_light"))
+        if self._settings_close_btn is not None:
+            self._settings_close_btn.configure(text=self._tr("settings_close"))
+
+    def _apply_settings_theme(self) -> None:
+        if self._settings_win is None or not self._settings_win.winfo_exists():
+            return
+        palette = self._current_palette()
+        self._settings_win.configure(background=palette["bg"])
+        _set_windows_titlebar_dark(self._settings_win, self._dark_mode)
+
     def _apply_language(self) -> None:
         self.root.title(self._tr("app_name"))
         self.title_label.configure(text=self._tr("app_name"))
-        self.lang_btn.configure(text=self._tr("switch_lang_btn"))
-        self.theme_btn.configure(
-            text=self._tr("light_mode_btn") if self._dark_mode else self._tr("night_mode_btn")
-        )
         self.start_url_label.configure(text=self._tr("start_url_label"))
         self.end_url_label.configure(text=self._tr("end_url_label"))
         self.output_dir_label.configure(text=self._tr("output_dir_label"))
@@ -378,6 +601,7 @@ class ImageDownloaderApp:
 
         self._update_stats_text(self._last_idx, self._last_total, self._last_stats)
         self._update_preview()
+        self._apply_settings_language()
 
     def _update_stats_text(self, idx: int, total: int, stats: DownloadStats) -> None:
         self._last_idx = idx
@@ -433,6 +657,21 @@ class ImageDownloaderApp:
                 foreground=[("disabled", palette["muted"])],
             )
             self.style.configure(
+                "TCombobox",
+                fieldbackground=palette["input_bg"],
+                foreground=palette["fg"],
+                background=palette["button_bg"],
+                arrowcolor=palette["fg"],
+                bordercolor=palette["border"],
+                selectbackground=palette["select_bg"],
+                selectforeground=palette["select_fg"],
+            )
+            self.style.map(
+                "TCombobox",
+                fieldbackground=[("readonly", palette["input_bg"]), ("disabled", palette["surface"])],
+                foreground=[("readonly", palette["fg"]), ("disabled", palette["muted"])],
+            )
+            self.style.configure(
                 "TSpinbox",
                 fieldbackground=palette["input_bg"],
                 foreground=palette["fg"],
@@ -475,6 +714,18 @@ class ImageDownloaderApp:
                 foreground=[("disabled", palette["muted"])],
             )
             self.style.configure(
+                "TRadiobutton",
+                background=palette["bg"],
+                foreground=palette["fg"],
+                indicatorbackground=palette["input_bg"],
+                indicatorforeground=palette["accent"],
+            )
+            self.style.map(
+                "TRadiobutton",
+                background=[("active", palette["bg"])],
+                foreground=[("disabled", palette["muted"])],
+            )
+            self.style.configure(
                 "Horizontal.TProgressbar",
                 troughcolor=palette["input_bg"],
                 background=palette["accent"],
@@ -482,7 +733,6 @@ class ImageDownloaderApp:
                 lightcolor=palette["accent"],
                 darkcolor=palette["accent"],
             )
-            self.theme_btn.configure(text=self._tr("light_mode_btn"))
         else:
             self.style.configure("TFrame", background=palette["bg"])
             self.style.configure("TLabel", background=palette["bg"], foreground=palette["fg"])
@@ -491,7 +741,7 @@ class ImageDownloaderApp:
                 "TLabelframe.Label", background=palette["bg"], foreground=palette["fg"]
             )
             self.style.configure("TCheckbutton", background=palette["bg"], foreground=palette["fg"])
-            self.theme_btn.configure(text=self._tr("night_mode_btn"))
+            self.style.configure("TRadiobutton", background=palette["bg"], foreground=palette["fg"])
 
         self.log_text.configure(
             background=palette["surface"],
@@ -510,6 +760,7 @@ class ImageDownloaderApp:
         self.log_text.tag_configure("INFO", foreground=palette["log_info"])
 
         _set_windows_titlebar_dark(self.root, self._dark_mode)
+        self._apply_settings_theme()
         self._update_preview()
 
     def _bind_events(self) -> None:
@@ -596,9 +847,12 @@ class ImageDownloaderApp:
         self.delay_spin.configure(state=entry_state)
         self.skip_chk.configure(state=entry_state)
         self.save_log_chk.configure(state=entry_state)
-        self.lang_btn.configure(state=entry_state)
         self.start_btn.configure(state=tk.DISABLED if running else tk.NORMAL)
         self.stop_btn.configure(state=tk.NORMAL if running else tk.DISABLED)
+        if self._settings_lang_combo is not None and self._settings_lang_combo.winfo_exists():
+            self._settings_lang_combo.configure(
+                state="disabled" if running else "readonly"
+            )
 
     def _start_download(self) -> None:
         if self._is_running:
@@ -741,6 +995,7 @@ class ImageDownloaderApp:
             ):
                 return
             self._stop_event.set()
+        self._close_settings()
         self.root.destroy()
 
 

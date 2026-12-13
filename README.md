@@ -7,8 +7,8 @@ A lightweight Windows desktop application that downloads a sequence of numbered 
 - **Custom output folder** with a quick **Open folder** button.
 - **Real-time operation log** showing each file's status (`OK`, `SKIP`, `404`, `ERR`), with optional `.txt` log export.
 - **Download controls**: configurable request delay, skip existing files, and stop anytime.
-- **English / Italian UI**: defaults to English, with one-click switching (including the app title).
-- **Night Mode / Light Mode** with saved preferences.
+- **Multi-language UI**: defaults to English, with Italian, Spanish, and French selectable from **Settings** (`⚙`).
+- **Dark Mode by default**: switch between Dark Mode and Light Mode in **Settings** (`⚙`), with saved preferences.
 
 ## Usage (Windows)
 1. Download `SequentialImageDownloader.exe` from the **Releases** page.

@@ -71,6 +71,28 @@ _DOWNLOADER_MESSAGES = {
         "io_error": "errore I/O: {err}",
         "unknown_error": "errore sconosciuto durante il download",
     },
+    "es": {
+        "already_exists": "ya existe",
+        "html_response": "respuesta HTML en lugar de una imagen",
+        "empty_response": "respuesta vacía del servidor",
+        "downloaded": "descargada ({size})",
+        "not_found": "no encontrada (HTTP 404)",
+        "incomplete_http": "respuesta HTTP incompleta: {err}",
+        "network_error": "error de red: {err}",
+        "io_error": "error de E/S: {err}",
+        "unknown_error": "error desconocido durante la descarga",
+    },
+    "fr": {
+        "already_exists": "déjà existant",
+        "html_response": "réponse HTML au lieu d'une image",
+        "empty_response": "réponse vide du serveur",
+        "downloaded": "téléchargée ({size})",
+        "not_found": "introuvable (HTTP 404)",
+        "incomplete_http": "réponse HTTP incomplète : {err}",
+        "network_error": "erreur réseau : {err}",
+        "io_error": "erreur d'E/S : {err}",
+        "unknown_error": "erreur inconnue lors du téléchargement",
+    },
 }
 
 
