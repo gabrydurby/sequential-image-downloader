@@ -311,26 +311,28 @@ class TestGuiSmoke(unittest.TestCase):
                     root.update_idletasks()
                     self.assertIn("50 images", app.preview_var.get())
 
-                    # Open Settings window and test switching languages
-                    app._open_settings()
-                    root.update_idletasks()
-                    self.assertIsNotNone(app._settings_win)
-                    self.assertEqual(app._settings_win.title(), "Settings")
+                    # Build Settings popup menu and test switching languages
+                    menu = app._build_settings_menu()
+                    self.assertIsInstance(menu, tk.Menu)
+                    self.assertEqual(menu.entrycget(0, "label"), "Language")
+                    self.assertIsNotNone(app._lang_submenu)
+                    self.assertEqual(app._lang_submenu.index("end"), 3)
 
-                    for code, expected_title, expected_settings, expected_word in [
-                        ("it", "Scaricatore Immagini Sequenziali", "Impostazioni", "immagini"),
-                        ("es", "Descargador de Imágenes Secuenciales", "Configuración", "imágenes"),
-                        ("fr", "Téléchargeur d'Images Séquentielles", "Paramètres", "images"),
-                        ("en", "Sequential Image Downloader", "Settings", "images"),
+                    for code, expected_title, expected_lang_label, expected_word in [
+                        ("it", "Scaricatore Immagini Sequenziali", "Lingua", "immagini"),
+                        ("es", "Descargador de Imágenes Secuenciales", "Idioma", "imágenes"),
+                        ("fr", "Téléchargeur d'Images Séquentielles", "Langue", "images"),
+                        ("en", "Sequential Image Downloader", "Language", "images"),
                     ]:
                         app._set_language(code)
+                        updated_menu = app._build_settings_menu()
                         root.update_idletasks()
                         self.assertEqual(root.title(), expected_title)
                         self.assertEqual(app.title_label.cget("text"), expected_title)
-                        self.assertEqual(app._settings_win.title(), expected_settings)
+                        self.assertEqual(updated_menu.entrycget(0, "label"), expected_lang_label)
                         self.assertIn(expected_word, app.preview_var.get())
 
-                    # Switch to Light Mode and back to Dark Mode via Settings
+                    # Switch to Light Mode and back to Dark Mode
                     app._set_theme(False)
                     root.update_idletasks()
                     self.assertFalse(app._dark_mode)
@@ -341,8 +343,6 @@ class TestGuiSmoke(unittest.TestCase):
                     root.update_idletasks()
                     self.assertTrue(app._dark_mode)
                     self.assertEqual(app.log_text.cget("background"), "#0d1117")
-
-                    app._close_settings()
                 finally:
                     root.destroy()
 

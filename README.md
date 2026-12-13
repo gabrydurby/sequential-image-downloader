@@ -29,5 +29,5 @@ python -m unittest discover -s tests -v
 ### Build Windows Executable (.exe)
 ```bash
 pip install pyinstaller
-python -m PyInstaller --noconfirm --onefile --windowed --name SequentialImageDownloader app.py
+python -m PyInstaller --noconfirm --onefile --windowed --icon app_icon.ico --add-data "app_icon.ico;." --name SequentialImageDownloader app.py
 ```

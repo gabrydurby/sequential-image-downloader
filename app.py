@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import sys
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, ttk
@@ -257,6 +258,12 @@ THEMES = {
 }
 
 
+def _resource_path(relative_path: str) -> Path:
+    """Resolve resource path both in source mode and PyInstaller bundle."""
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    return base / relative_path
+
+
 def _set_windows_titlebar_dark(window: tk.Misc, dark: bool) -> None:
     """Enable or disable dark window titlebar on Windows 10/11."""
     try:
@@ -283,6 +290,13 @@ class ImageDownloaderApp:
         self.root.geometry("840x630")
         self.root.minsize(720, 520)
 
+        icon_path = _resource_path("app_icon.ico")
+        if icon_path.exists():
+            try:
+                self.root.iconbitmap(default=str(icon_path))
+            except tk.TclError:
+                pass
+
         self._event_queue: queue.Queue[tuple[str, object]] = queue.Queue()
         self._stop_event = threading.Event()
         self._worker_thread: Optional[threading.Thread] = None
@@ -294,15 +308,10 @@ class ImageDownloaderApp:
         lang = prefs.get("language", "en")
         self._lang = lang if lang in TRANSLATIONS else "en"
 
-        self._settings_win: Optional[tk.Toplevel] = None
-        self._settings_lang_label: Optional[ttk.Label] = None
-        self._settings_theme_label: Optional[ttk.Label] = None
-        self._settings_lang_combo: Optional[ttk.Combobox] = None
-        self._settings_dark_radio: Optional[ttk.Radiobutton] = None
-        self._settings_light_radio: Optional[ttk.Radiobutton] = None
-        self._settings_close_btn: Optional[ttk.Button] = None
+        self._settings_menu: Optional[tk.Menu] = None
+        self._lang_submenu: Optional[tk.Menu] = None
         self._settings_theme_var = tk.StringVar(value="dark" if self._dark_mode else "light")
-        self._settings_lang_var = tk.StringVar(value=self._lang_display_name(self._lang))
+        self._settings_lang_var = tk.StringVar(value=self._lang)
 
         self._last_idx = 0
         self._last_total = 0
@@ -373,7 +382,7 @@ class ImageDownloaderApp:
         if lang_code not in TRANSLATIONS:
             lang_code = "en"
         self._lang = lang_code
-        self._settings_lang_var.set(self._lang_display_name(lang_code))
+        self._settings_lang_var.set(lang_code)
         self._save_prefs()
         self._apply_language()
 
@@ -485,103 +494,60 @@ class ImageDownloaderApp:
         )
         self.log_text.grid(row=0, column=0, sticky=tk.NSEW)
 
-    def _open_settings(self) -> None:
-        if self._settings_win is not None and self._settings_win.winfo_exists():
-            self._settings_win.lift()
-            self._settings_win.focus_force()
-            return
+    def _build_settings_menu(self) -> tk.Menu:
+        palette = self._current_palette()
+        menu_kwargs = {
+            "tearoff": 0,
+            "background": palette["input_bg"],
+            "foreground": palette["fg"],
+            "activebackground": palette["accent"],
+            "activeforeground": palette["select_fg"],
+            "selectcolor": palette["accent"],
+            "relief": tk.FLAT,
+            "borderwidth": 1,
+        }
+        menu = tk.Menu(self.root, **menu_kwargs)
+        lang_menu = tk.Menu(menu, **menu_kwargs)
+        self._settings_lang_var.set(self._lang)
+        for code, display_name in LANGUAGE_OPTIONS:
+            lang_menu.add_radiobutton(
+                label=display_name,
+                variable=self._settings_lang_var,
+                value=code,
+                command=lambda c=code: self._set_language(c),
+            )
 
-        win = tk.Toplevel(self.root)
-        win.resizable(False, False)
-        win.transient(self.root)
-        self._settings_win = win
-
-        frame = ttk.Frame(win, padding=16)
-        frame.pack(fill=tk.BOTH, expand=True)
-        frame.columnconfigure(1, weight=1)
-
-        self._settings_lang_label = ttk.Label(frame)
-        self._settings_lang_label.grid(row=0, column=0, sticky=tk.W, pady=(0, 12), padx=(0, 12))
-
-        self._settings_lang_var.set(self._lang_display_name(self._lang))
-        lang_values = [name for _, name in LANGUAGE_OPTIONS]
-        combo = ttk.Combobox(
-            frame,
-            textvariable=self._settings_lang_var,
-            values=lang_values,
-            state="disabled" if self._is_running else "readonly",
-            width=24,
+        menu.add_cascade(
+            label=self._tr("settings_lang_label").rstrip(" :"),
+            menu=lang_menu,
+            state=tk.DISABLED if self._is_running else tk.NORMAL,
         )
-        combo.grid(row=0, column=1, sticky=tk.EW, pady=(0, 12))
-        combo.bind("<<ComboboxSelected>>", self._on_language_selected)
-        self._settings_lang_combo = combo
-
-        self._settings_theme_label = ttk.Label(frame)
-        self._settings_theme_label.grid(row=1, column=0, sticky=tk.NW, pady=(0, 12), padx=(0, 12))
-
-        theme_box = ttk.Frame(frame)
-        theme_box.grid(row=1, column=1, sticky=tk.W, pady=(0, 12))
-
+        menu.add_separator()
         self._settings_theme_var.set("dark" if self._dark_mode else "light")
-        self._settings_dark_radio = ttk.Radiobutton(
-            theme_box,
+        menu.add_radiobutton(
+            label=self._tr("theme_dark"),
             variable=self._settings_theme_var,
             value="dark",
             command=lambda: self._set_theme(True),
         )
-        self._settings_dark_radio.pack(anchor=tk.W, pady=(0, 4))
-
-        self._settings_light_radio = ttk.Radiobutton(
-            theme_box,
+        menu.add_radiobutton(
+            label=self._tr("theme_light"),
             variable=self._settings_theme_var,
             value="light",
             command=lambda: self._set_theme(False),
         )
-        self._settings_light_radio.pack(anchor=tk.W)
+        self._settings_menu = menu
+        self._lang_submenu = lang_menu
+        return menu
 
-        self._settings_close_btn = ttk.Button(frame, command=self._close_settings)
-        self._settings_close_btn.grid(row=2, column=0, columnspan=2, sticky=tk.E, pady=(6, 0))
-
-        win.protocol("WM_DELETE_WINDOW", self._close_settings)
-        self._apply_settings_language()
-        self._apply_settings_theme()
-
-    def _close_settings(self) -> None:
-        if self._settings_win is not None and self._settings_win.winfo_exists():
-            self._settings_win.destroy()
-        self._settings_win = None
-        self._settings_lang_label = None
-        self._settings_theme_label = None
-        self._settings_lang_combo = None
-        self._settings_dark_radio = None
-        self._settings_light_radio = None
-        self._settings_close_btn = None
-
-    def _on_language_selected(self, _event: object = None) -> None:
-        code = self._lang_code_from_display(self._settings_lang_var.get())
-        self._set_language(code)
-
-    def _apply_settings_language(self) -> None:
-        if self._settings_win is None or not self._settings_win.winfo_exists():
-            return
-        self._settings_win.title(self._tr("settings_title"))
-        if self._settings_lang_label is not None:
-            self._settings_lang_label.configure(text=self._tr("settings_lang_label"))
-        if self._settings_theme_label is not None:
-            self._settings_theme_label.configure(text=self._tr("settings_theme_label"))
-        if self._settings_dark_radio is not None:
-            self._settings_dark_radio.configure(text=self._tr("theme_dark"))
-        if self._settings_light_radio is not None:
-            self._settings_light_radio.configure(text=self._tr("theme_light"))
-        if self._settings_close_btn is not None:
-            self._settings_close_btn.configure(text=self._tr("settings_close"))
-
-    def _apply_settings_theme(self) -> None:
-        if self._settings_win is None or not self._settings_win.winfo_exists():
-            return
-        palette = self._current_palette()
-        self._settings_win.configure(background=palette["bg"])
-        _set_windows_titlebar_dark(self._settings_win, self._dark_mode)
+    def _open_settings(self) -> None:
+        menu = self._build_settings_menu()
+        x = self.settings_btn.winfo_rootx()
+        y = self.settings_btn.winfo_rooty() + self.settings_btn.winfo_height() + 2
+        try:
+            menu.tk_popup(x, y)
+        finally:
+            menu.grab_release()
 
     def _apply_language(self) -> None:
         self.root.title(self._tr("app_name"))
@@ -601,7 +567,6 @@ class ImageDownloaderApp:
 
         self._update_stats_text(self._last_idx, self._last_total, self._last_stats)
         self._update_preview()
-        self._apply_settings_language()
 
     def _update_stats_text(self, idx: int, total: int, stats: DownloadStats) -> None:
         self._last_idx = idx
@@ -760,7 +725,6 @@ class ImageDownloaderApp:
         self.log_text.tag_configure("INFO", foreground=palette["log_info"])
 
         _set_windows_titlebar_dark(self.root, self._dark_mode)
-        self._apply_settings_theme()
         self._update_preview()
 
     def _bind_events(self) -> None:
@@ -849,10 +813,6 @@ class ImageDownloaderApp:
         self.save_log_chk.configure(state=entry_state)
         self.start_btn.configure(state=tk.DISABLED if running else tk.NORMAL)
         self.stop_btn.configure(state=tk.NORMAL if running else tk.DISABLED)
-        if self._settings_lang_combo is not None and self._settings_lang_combo.winfo_exists():
-            self._settings_lang_combo.configure(
-                state="disabled" if running else "readonly"
-            )
 
     def _start_download(self) -> None:
         if self._is_running:
@@ -995,7 +955,6 @@ class ImageDownloaderApp:
             ):
                 return
             self._stop_event.set()
-        self._close_settings()
         self.root.destroy()
 
 
